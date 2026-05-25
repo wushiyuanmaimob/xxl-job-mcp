@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "MCP server for XXL-Job distributed task scheduling"
 authors = [{name = "wushiyuanmaimob"}]
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = {text = "Apache-2.0"}
 dependencies = [
     "fastmcp>=0.2.0",
@@ -23,6 +23,7 @@ dev = [
     "pytest-mock>=3.12.0",
     "ruff>=0.3.0",
     "mypy>=1.8.0",
+    "types-PyYAML>=6.0",
     "bandit>=1.7.0",
     "safety>=3.0.0",
 ]
@@ -40,14 +41,19 @@ testpaths = ["tests"]
 addopts = "--cov=src/xxl_job_mcp --cov-report=term-missing --cov-report=xml"
 
 [tool.mypy]
-python_version = "3.9"
+python_version = "3.10"
 strict = true
 warn_return_any = true
 warn_unused_configs = true
 
 [tool.ruff]
 line-length = 100
-target-version = "py39"
+target-version = "py310"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "N", "W", "UP"]
+
+[dependency-groups]
+dev = [
+    "types-pyyaml>=6.0.12.20260518",
+]

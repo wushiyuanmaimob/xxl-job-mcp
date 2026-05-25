@@ -1,8 +1,9 @@
 """Pytest configuration and shared fixtures."""
-import logging
+
+from unittest.mock import AsyncMock
+
 import pytest
 import structlog
-from unittest.mock import AsyncMock, MagicMock
 
 
 @pytest.fixture(autouse=True)

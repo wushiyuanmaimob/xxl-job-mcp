@@ -1,13 +1,13 @@
 """Tests for custom exceptions."""
-import pytest
+
 from xxl_job_mcp.exceptions import (
-    XXLJobError,
-    AuthenticationError,
     APIError,
-    ValidationError,
+    AuthenticationError,
+    ConfirmationError,
     ConnectionError,
     TimeoutError,
-    ConfirmationError,
+    ValidationError,
+    XXLJobError,
 )
 
 

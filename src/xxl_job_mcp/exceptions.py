@@ -1,5 +1,7 @@
 """Custom exceptions for XXL-Job MCP server."""
 
+from typing import Any
+
 
 class XXLJobError(Exception):
     """Base exception for all XXL-Job errors."""
@@ -16,7 +18,7 @@ class AuthenticationError(XXLJobError):
 class APIError(XXLJobError):
     """API call failed."""
 
-    def __init__(self, code: int, message: str, details: dict | None = None):
+    def __init__(self, code: int, message: str, details: dict[str, Any] | None = None) -> None:
         self.code = code
         self.message = message
         self.details = details or {}

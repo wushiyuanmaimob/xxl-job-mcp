@@ -1,4 +1,5 @@
 """Configuration management for XXL-Job MCP server."""
+
 import os
 from pathlib import Path
 from typing import Any

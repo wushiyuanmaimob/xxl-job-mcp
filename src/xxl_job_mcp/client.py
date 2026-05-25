@@ -1,15 +1,20 @@
 """XXL-Job API client with authentication and retry logic."""
+
 from typing import Any
 
 import httpx
 import structlog
-from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_exception_type
+from tenacity import retry, retry_if_exception_type, stop_after_attempt, wait_exponential
 
 from xxl_job_mcp.config import XXLJobConfig
 from xxl_job_mcp.exceptions import (
-    AuthenticationError,
     APIError,
+    AuthenticationError,
+)
+from xxl_job_mcp.exceptions import (
     ConnectionError as XXLConnectionError,
+)
+from xxl_job_mcp.exceptions import (
     TimeoutError as XXLTimeoutError,
 )
 
@@ -46,9 +51,7 @@ class XXLJobClient:
                 result = response.json()
 
                 if result.get("code") != 200:
-                    raise AuthenticationError(
-                        result.get("msg", "登录失败：未知错误")
-                    )
+                    raise AuthenticationError(result.get("msg", "登录失败：未知错误"))
 
                 # Store authentication cookie
                 self._cookies = dict(response.cookies)
@@ -64,9 +67,7 @@ class XXLJobClient:
         wait=wait_exponential(multiplier=1, min=2, max=10),
         retry=retry_if_exception_type((XXLConnectionError, XXLTimeoutError)),
     )
-    async def _api_call(
-        self, method: str, path: str, **kwargs: Any
-    ) -> dict[str, Any]:
+    async def _api_call(self, method: str, path: str, **kwargs: Any) -> dict[str, Any]:
         """Make authenticated API call with retry.
 
         Args:
@@ -86,9 +87,7 @@ class XXLJobClient:
 
         try:
             async with httpx.AsyncClient(timeout=self.config.timeout) as client:
-                response = await client.request(
-                    method, url, cookies=self._cookies, **kwargs
-                )
+                response = await client.request(method, url, cookies=self._cookies, **kwargs)
                 result = response.json()
 
                 if result.get("code") != 200:
@@ -97,7 +96,8 @@ class XXLJobClient:
                         result.get("msg", "API调用失败"),
                     )
 
-                return result.get("content", result)
+                content: dict[str, Any] = result.get("content", result)
+                return content
 
         except httpx.TimeoutException as e:
             raise XXLTimeoutError(f"请求超时: {e}") from e

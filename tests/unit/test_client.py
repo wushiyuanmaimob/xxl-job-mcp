@@ -1,10 +1,12 @@
 """Tests for XXLJobClient."""
+
+from unittest.mock import MagicMock, patch
+
 import pytest
-from unittest.mock import AsyncMock, MagicMock, patch
-import httpx
+
 from xxl_job_mcp.client import XXLJobClient
 from xxl_job_mcp.config import XXLJobConfig
-from xxl_job_mcp.exceptions import AuthenticationError, APIError
+from xxl_job_mcp.exceptions import APIError, AuthenticationError
 
 
 @pytest.fixture
