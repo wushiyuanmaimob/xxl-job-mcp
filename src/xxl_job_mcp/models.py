@@ -1,54 +1,45 @@
 """Pydantic models for XXL-Job data structures."""
-
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Any
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, field_serializer, field_validator
 
 
 class JobInfo(BaseModel):
-    """Model representing an XXL-Job task.
-
-    Maps XXL-Job API response fields to Python objects with proper type conversion.
-    Timestamps from the API (in milliseconds) are converted to UTC datetime objects.
-    """
+    """Job information model."""
 
     id: int
-    job_group: int = Field(alias="jobGroup")
-    job_desc: str = Field(alias="jobDesc")
+    job_group: int
+    job_desc: str
     author: str
-    alarm_email: str = Field(alias="alarmEmail")
-    schedule_type: str = Field(alias="scheduleType")
-    schedule_conf: str = Field(alias="scheduleConf")
-    misfire_strategy: str = Field(alias="misfireStrategy")
-    executor_route_strategy: str = Field(alias="executorRouteStrategy")
-    executor_handler: str = Field(alias="executorHandler")
-    executor_param: str = Field(alias="executorParam")
-    executor_block_strategy: str = Field(alias="executorBlockStrategy")
-    executor_timeout: int = Field(alias="executorTimeout")
-    executor_fail_retry_count: int = Field(alias="executorFailRetryCount")
-    glue_type: str = Field(alias="glueType")
-    glue_source: str = Field(alias="glueSource")
-    glue_remark: str = Field(alias="glueRemark")
-    add_time: datetime = Field(alias="addTime")
-    update_time: datetime = Field(alias="updateTime")
-    trigger_status: int = Field(alias="triggerStatus")
-    trigger_last_time: Optional[datetime] = Field(alias="triggerLastTime")
-    trigger_next_time: Optional[datetime] = Field(alias="triggerNextTime")
+    schedule_type: str  # CRON | FIX_RATE
+    schedule_conf: str
+    executor_handler: str
+    executor_param: str | None = None
+    executor_block_strategy: str = "SERIAL_EXECUTION"
+    executor_timeout: int = 0
+    executor_fail_retry_count: int = 0
+    glue_type: str = "BEAN"
+    glue_source: str | None = None
+    glue_remark: str | None = None
+    trigger_status: int  # 0=stopped, 1=running
+    trigger_last_time: datetime | None = None
+    trigger_next_time: datetime | None = None
 
-    model_config = {"populate_by_name": True}
-
-    @field_validator("add_time", "update_time", "trigger_last_time", "trigger_next_time", mode="before")
+    @field_validator("trigger_last_time", "trigger_next_time", mode="before")
     @classmethod
-    def parse_timestamp(cls, v: int) -> Optional[datetime]:
-        """Convert millisecond timestamp to UTC datetime.
-
-        Args:
-            v: Timestamp in milliseconds since epoch, or 0 for null timestamps
-
-        Returns:
-            datetime object in UTC timezone, or None if timestamp is 0
-        """
-        if v == 0:
+    def parse_timestamp(cls, v: Any) -> datetime | None:
+        """Parse millisecond timestamp to UTC datetime."""
+        if v is None or v == 0:
             return None
+        if isinstance(v, datetime):
+            return v
+        # XXL-Job returns millisecond timestamp
         return datetime.fromtimestamp(v / 1000, tz=timezone.utc)
+
+    @field_serializer("trigger_last_time", "trigger_next_time")
+    def serialize_datetime(self, dt: datetime | None) -> int:
+        """Serialize datetime to millisecond timestamp."""
+        if dt is None:
+            return 0
+        return int(dt.timestamp() * 1000)
