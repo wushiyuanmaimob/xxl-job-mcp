@@ -90,12 +90,14 @@ class XXLJobClient:
                 response = await client.request(method, url, cookies=self._cookies, **kwargs)
                 result = response.json()
 
-                if result.get("code") != 200:
+                # Check if response has 'code' field (standard XXL-Job API response)
+                if "code" in result and result.get("code") != 200:
                     raise APIError(
                         result.get("code", 500),
                         result.get("msg", "API调用失败"),
                     )
 
+                # For standard API responses, return content; for DataTables responses, return as-is
                 content: dict[str, Any] = result.get("content", result)
                 return content
 
@@ -174,26 +176,49 @@ class XXLJobClient:
         """
         from xxl_job_mcp.models import JobInfo
 
-        result = await self._api_call("GET", "/jobinfo/info", params={"id": job_id})
+        result = await self._api_call(
+            "POST",
+            "/jobinfo/pageList",
+            data={
+                "jobGroup": -1,  # -1 means all groups
+                "triggerStatus": -1,  # -1 means all statuses
+                "jobDesc": "",
+                "executorHandler": "",
+                "author": "",
+                "start": 0,
+                "length": 1000,
+            },
+        )
+
+        # Extract job from paginated response
+        jobs_data = result.get("data", [])
+        job_data = None
+        for job in jobs_data:
+            if job["id"] == job_id:
+                job_data = job
+                break
+
+        if not job_data:
+            raise APIError(404, f"Job {job_id} not found")
 
         return JobInfo(
-            id=result["id"],
-            job_group=result["jobGroup"],
-            job_desc=result["jobDesc"],
-            author=result["author"],
-            schedule_type=result["scheduleType"],
-            schedule_conf=result["scheduleConf"],
-            executor_handler=result["executorHandler"],
-            executor_param=result.get("executorParam"),
-            executor_block_strategy=result["executorBlockStrategy"],
-            executor_timeout=result.get("executorTimeout", 0),
-            executor_fail_retry_count=result.get("executorFailRetryCount", 0),
-            glue_type=result["glueType"],
-            glue_source=result.get("glueSource"),
-            glue_remark=result.get("glueRemark"),
-            trigger_status=result["triggerStatus"],
-            trigger_last_time=result.get("triggerLastTime", 0),
-            trigger_next_time=result.get("triggerNextTime", 0),
+            id=job_data["id"],
+            job_group=job_data["jobGroup"],
+            job_desc=job_data["jobDesc"],
+            author=job_data["author"],
+            schedule_type=job_data["scheduleType"],
+            schedule_conf=job_data["scheduleConf"],
+            executor_handler=job_data["executorHandler"],
+            executor_param=job_data.get("executorParam"),
+            executor_block_strategy=job_data["executorBlockStrategy"],
+            executor_timeout=job_data.get("executorTimeout", 0),
+            executor_fail_retry_count=job_data.get("executorFailRetryCount", 0),
+            glue_type=job_data["glueType"],
+            glue_source=job_data.get("glueSource"),
+            glue_remark=job_data.get("glueRemark"),
+            trigger_status=job_data["triggerStatus"],
+            trigger_last_time=job_data.get("triggerLastTime", 0),
+            trigger_next_time=job_data.get("triggerNextTime", 0),
         )
 
     async def create_job(self, **params: Any) -> int:
@@ -212,6 +237,8 @@ class XXLJobClient:
             "author": params.get("author"),
             "scheduleType": params.get("schedule_type"),
             "scheduleConf": params.get("schedule_conf"),
+            "misfireStrategy": params.get("misfire_strategy", "DO_NOTHING"),
+            "executorRouteStrategy": params.get("executor_route_strategy", "FIRST"),
             "executorHandler": params.get("executor_handler"),
             "executorParam": params.get("executor_param", ""),
             "executorBlockStrategy": params.get("executor_block_strategy", "SERIAL_EXECUTION"),
