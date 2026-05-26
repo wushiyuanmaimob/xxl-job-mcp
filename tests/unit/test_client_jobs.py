@@ -60,6 +60,58 @@ async def test_list_jobs_success(config):
 
 
 @pytest.mark.asyncio
+async def test_list_jobs_uses_post_with_sentinels(config):
+    """Real XXL-Job Admin requires triggerStatus/jobGroup as primitive int via POST."""
+    client = XXLJobClient(config)
+    client._cookies = {"XXL_JOB_LOGIN_IDENTITY": "test_cookie"}
+
+    mock_response = MagicMock()
+    mock_response.status_code = 200
+    mock_response.json.return_value = {
+        "code": 200,
+        "content": {"data": [], "recordsTotal": 0},
+    }
+
+    with patch("httpx.AsyncClient.request", return_value=mock_response) as mock_req:
+        await client.list_jobs(page=1, size=10)  # no filters
+
+    call_args = mock_req.call_args
+    assert call_args.args[0] == "POST"
+    sent = call_args.kwargs["data"]
+    assert sent["jobGroup"] == -1
+    assert sent["triggerStatus"] == -1
+    assert sent["executorHandler"] == ""
+    assert sent["start"] == 0
+    assert sent["length"] == 10
+
+
+@pytest.mark.asyncio
+async def test_api_call_auto_logs_in_when_no_cookies(config):
+    """_api_call should call login() when cookies are empty."""
+    client = XXLJobClient(config)
+    assert not client._cookies
+
+    login_response = MagicMock()
+    login_response.json.return_value = {"code": 200}
+    login_response.cookies = {"XXL_JOB_LOGIN_IDENTITY": "auto"}
+
+    api_response = MagicMock()
+    api_response.json.return_value = {
+        "code": 200,
+        "content": {"data": [], "recordsTotal": 0},
+    }
+
+    with (
+        patch("httpx.AsyncClient.post", return_value=login_response) as mock_login,
+        patch("httpx.AsyncClient.request", return_value=api_response),
+    ):
+        await client.list_jobs(page=1, size=5)
+
+    mock_login.assert_called_once()
+    assert client._cookies == {"XXL_JOB_LOGIN_IDENTITY": "auto"}
+
+
+@pytest.mark.asyncio
 async def test_get_job_success(config):
     """Test get_job returns single JobInfo."""
     client = XXLJobClient(config)

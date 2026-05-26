@@ -90,6 +90,9 @@ class XXLJobClient:
         """
         url = f"{self.config.base_url}{path}"
 
+        if not self._cookies:
+            await self.login()
+
         try:
             async with httpx.AsyncClient(timeout=self.config.timeout) as client:
                 response = await client.request(method, url, cookies=self._cookies, **kwargs)
@@ -133,18 +136,19 @@ class XXLJobClient:
         """
         from xxl_job_mcp.models import JobInfo
 
+        # XXL-Job Admin requires jobGroup and triggerStatus as primitive int.
+        # Use -1 as sentinel for "all" when filter not specified.
         params: dict[str, Any] = {
+            "jobGroup": group_id if group_id is not None else -1,
+            "triggerStatus": trigger_status if trigger_status is not None else -1,
+            "executorHandler": executor_handler if executor_handler is not None else "",
+            "jobDesc": "",
+            "author": "",
             "start": (page - 1) * size,
             "length": size,
         }
-        if group_id is not None:
-            params["jobGroup"] = group_id
-        if executor_handler is not None:
-            params["executorHandler"] = executor_handler
-        if trigger_status is not None:
-            params["triggerStatus"] = trigger_status
 
-        result = await self._api_call("GET", "/jobinfo/pageList", params=params)
+        result = await self._api_call("POST", "/jobinfo/pageList", data=params)
 
         jobs_data = result.get("data", [])
         return [
