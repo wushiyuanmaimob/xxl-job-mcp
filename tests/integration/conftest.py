@@ -1,9 +1,10 @@
 """Integration test fixtures."""
-import asyncio
+
 import subprocess
 import time
-import pytest
+
 import httpx
+import pytest
 
 
 @pytest.fixture(scope="session")

@@ -1,6 +1,7 @@
 """Tests for Pydantic data models."""
+
 from datetime import datetime, timezone
-import pytest
+
 from xxl_job_mcp.models import JobInfo
 
 

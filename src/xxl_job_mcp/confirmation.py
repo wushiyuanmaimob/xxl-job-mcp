@@ -1,4 +1,5 @@
 """Two-phase confirmation token manager."""
+
 import secrets
 import time
 from typing import Any
@@ -18,9 +19,7 @@ class ConfirmationManager:
         self.ttl_seconds = ttl_seconds
         self._tokens: dict[str, tuple[float, dict[str, Any]]] = {}
 
-    def generate_token(
-        self, operation: str, resource_id: int, preview: dict[str, Any]
-    ) -> str:
+    def generate_token(self, operation: str, resource_id: int, preview: dict[str, Any]) -> str:
         """Generate confirmation token.
 
         Args:
@@ -50,9 +49,7 @@ class ConfirmationManager:
             ConfirmationError: If token is invalid, expired, or already used
         """
         if token not in self._tokens:
-            raise ConfirmationError(
-                f"确认令牌无效或已过期。请重新调用操作获取新令牌。"
-            )
+            raise ConfirmationError("确认令牌无效或已过期。请重新调用操作获取新令牌。")
 
         expires_at, preview = self._tokens.pop(token)  # Consume token
 

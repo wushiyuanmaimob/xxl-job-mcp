@@ -1,6 +1,8 @@
 """XXL-Job API client with authentication and retry logic."""
 
-from typing import Any
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, Any
 
 import httpx
 import structlog
@@ -17,6 +19,9 @@ from xxl_job_mcp.exceptions import (
 from xxl_job_mcp.exceptions import (
     TimeoutError as XXLTimeoutError,
 )
+
+if TYPE_CHECKING:
+    from xxl_job_mcp.models import JobInfo
 
 logger = structlog.get_logger()
 
@@ -113,7 +118,7 @@ class XXLJobClient:
         trigger_status: int | None = None,
         page: int = 1,
         size: int = 20,
-    ) -> list["JobInfo"]:
+    ) -> list[JobInfo]:
         """List jobs with filters.
 
         Args:
@@ -128,7 +133,7 @@ class XXLJobClient:
         """
         from xxl_job_mcp.models import JobInfo
 
-        params = {
+        params: dict[str, Any] = {
             "start": (page - 1) * size,
             "length": size,
         }
@@ -165,7 +170,7 @@ class XXLJobClient:
             for job in jobs_data
         ]
 
-    async def get_job(self, job_id: int) -> "JobInfo":
+    async def get_job(self, job_id: int) -> JobInfo:
         """Get job by ID.
 
         Args:
@@ -250,7 +255,14 @@ class XXLJobClient:
         }
 
         result = await self._api_call("POST", "/jobinfo/add", data=data)
-        return int(result)
+        # API returns job_id directly in content field
+        if isinstance(result, int):
+            return result
+        elif isinstance(result, str):
+            return int(result)
+        else:
+            # Fallback: try to extract from dict
+            raise APIError(500, f"Unexpected response type: {type(result)}")
 
     async def update_job(self, job_id: int, **updates: Any) -> bool:
         """Update an existing job.
@@ -275,9 +287,13 @@ class XXLJobClient:
             "scheduleConf": updates.get("schedule_conf", job.schedule_conf),
             "executorHandler": updates.get("executor_handler", job.executor_handler),
             "executorParam": updates.get("executor_param", job.executor_param or ""),
-            "executorBlockStrategy": updates.get("executor_block_strategy", job.executor_block_strategy),
+            "executorBlockStrategy": updates.get(
+                "executor_block_strategy", job.executor_block_strategy
+            ),
             "executorTimeout": updates.get("executor_timeout", job.executor_timeout),
-            "executorFailRetryCount": updates.get("executor_fail_retry_count", job.executor_fail_retry_count),
+            "executorFailRetryCount": updates.get(
+                "executor_fail_retry_count", job.executor_fail_retry_count
+            ),
             "glueType": updates.get("glue_type", job.glue_type),
             "glueSource": updates.get("glue_source", job.glue_source or ""),
             "glueRemark": updates.get("glue_remark", job.glue_remark or "GLUE代码初始化"),

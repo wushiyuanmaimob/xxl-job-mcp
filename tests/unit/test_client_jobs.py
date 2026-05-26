@@ -1,6 +1,9 @@
 """Tests for XXLJobClient job CRUD methods."""
-from unittest.mock import AsyncMock, MagicMock, patch
+
+from unittest.mock import MagicMock, patch
+
 import pytest
+
 from xxl_job_mcp.client import XXLJobClient
 from xxl_job_mcp.config import XXLJobConfig
 from xxl_job_mcp.models import JobInfo
@@ -67,18 +70,22 @@ async def test_get_job_success(config):
     mock_response.json.return_value = {
         "code": 200,
         "content": {
-            "id": 1,
-            "jobGroup": 1,
-            "jobDesc": "测试任务",
-            "author": "admin",
-            "scheduleType": "CRON",
-            "scheduleConf": "0 0 * * * ?",
-            "executorHandler": "testHandler",
-            "executorBlockStrategy": "SERIAL_EXECUTION",
-            "glueType": "BEAN",
-            "triggerStatus": 1,
-            "triggerLastTime": 0,
-            "triggerNextTime": 0,
+            "data": [
+                {
+                    "id": 1,
+                    "jobGroup": 1,
+                    "jobDesc": "测试任务",
+                    "author": "admin",
+                    "scheduleType": "CRON",
+                    "scheduleConf": "0 0 * * * ?",
+                    "executorHandler": "testHandler",
+                    "executorBlockStrategy": "SERIAL_EXECUTION",
+                    "glueType": "BEAN",
+                    "triggerStatus": 1,
+                    "triggerLastTime": 0,
+                    "triggerNextTime": 0,
+                }
+            ],
         },
     }
 
@@ -130,18 +137,22 @@ async def test_update_job_success(config):
     mock_get_response.json.return_value = {
         "code": 200,
         "content": {
-            "id": 1,
-            "jobGroup": 1,
-            "jobDesc": "测试任务",
-            "author": "admin",
-            "scheduleType": "CRON",
-            "scheduleConf": "0 0 * * * ?",
-            "executorHandler": "testHandler",
-            "executorBlockStrategy": "SERIAL_EXECUTION",
-            "glueType": "BEAN",
-            "triggerStatus": 1,
-            "triggerLastTime": 0,
-            "triggerNextTime": 0,
+            "data": [
+                {
+                    "id": 1,
+                    "jobGroup": 1,
+                    "jobDesc": "测试任务",
+                    "author": "admin",
+                    "scheduleType": "CRON",
+                    "scheduleConf": "0 0 * * * ?",
+                    "executorHandler": "testHandler",
+                    "executorBlockStrategy": "SERIAL_EXECUTION",
+                    "glueType": "BEAN",
+                    "triggerStatus": 1,
+                    "triggerLastTime": 0,
+                    "triggerNextTime": 0,
+                }
+            ],
         },
     }
 

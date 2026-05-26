@@ -1,4 +1,5 @@
 """Job management MCP tools."""
+
 from typing import Any
 
 from xxl_job_mcp.client import XXLJobClient
@@ -66,7 +67,8 @@ async def get_job_tool(job_id: int) -> dict[str, Any]:
     """
     client = get_client()
     job = await client.get_job(job_id)
-    return job.model_dump(mode="json")
+    result: dict[str, Any] = job.model_dump(mode="json")
+    return result
 
 
 async def create_job_tool(**params: Any) -> dict[str, Any]:
@@ -98,9 +100,7 @@ async def update_job_tool(job_id: int, **updates: Any) -> dict[str, Any]:
     return {"success": success}
 
 
-async def delete_job_tool(
-    job_id: int, confirmation_token: str | None = None
-) -> dict[str, Any]:
+async def delete_job_tool(job_id: int, confirmation_token: str | None = None) -> dict[str, Any]:
     """Delete a job (two-phase confirmation).
 
     Args:
@@ -140,9 +140,7 @@ async def start_job_tool(job_id: int) -> dict[str, Any]:
     return {"success": success}
 
 
-async def stop_job_tool(
-    job_id: int, confirmation_token: str | None = None
-) -> dict[str, Any]:
+async def stop_job_tool(job_id: int, confirmation_token: str | None = None) -> dict[str, Any]:
     """Stop a job (two-phase confirmation).
 
     Args:

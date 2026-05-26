@@ -1,6 +1,9 @@
 """Tests for two-phase confirmation manager."""
+
 import time
+
 import pytest
+
 from xxl_job_mcp.confirmation import ConfirmationManager
 from xxl_job_mcp.exceptions import ConfirmationError
 

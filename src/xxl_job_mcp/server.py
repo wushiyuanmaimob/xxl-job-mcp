@@ -1,4 +1,7 @@
 """FastMCP server for XXL-Job."""
+
+from typing import Any
+
 from fastmcp import FastMCP
 
 from xxl_job_mcp.logging_config import configure_logging
@@ -18,7 +21,7 @@ async def list_jobs(
     trigger_status: int | None = None,
     page: int = 1,
     size: int = 20,
-):
+) -> dict[str, Any]:
     """List XXL-Job tasks with filters.
 
     所有时间字段均为 UTC 时区，AI 需根据用户所在时区进行转换展示。
@@ -33,7 +36,7 @@ async def list_jobs(
 
 
 @mcp.tool()
-async def get_job(job_id: int):
+async def get_job(job_id: int) -> dict[str, Any]:
     """Get XXL-Job task by ID.
 
     所有时间字段均为 UTC 时区，AI 需根据用户所在时区进行转换展示。
@@ -56,7 +59,7 @@ async def create_job(
     glue_type: str = "BEAN",
     glue_source: str | None = None,
     glue_remark: str | None = None,
-):
+) -> dict[str, Any]:
     """Create a new XXL-Job task.
 
     Returns the created job ID.
@@ -94,12 +97,12 @@ async def update_job(
     glue_type: str | None = None,
     glue_source: str | None = None,
     glue_remark: str | None = None,
-):
+) -> dict[str, Any]:
     """Update an existing XXL-Job task.
 
     Pass any fields you want to update. Only provided fields will be updated.
     """
-    updates = {}
+    updates: dict[str, Any] = {}
     if job_group is not None:
         updates["job_group"] = job_group
     if job_desc is not None:
@@ -131,36 +134,32 @@ async def update_job(
 
 
 @mcp.tool()
-async def delete_job(job_id: int, confirmation_token: str | None = None):
+async def delete_job(job_id: int, confirmation_token: str | None = None) -> dict[str, Any]:
     """Delete an XXL-Job task (two-phase confirmation).
 
     First call without confirmation_token returns a token and preview.
     Second call with confirmation_token executes the deletion.
     """
-    return await job_tools.delete_job_tool(
-        job_id=job_id, confirmation_token=confirmation_token
-    )
+    return await job_tools.delete_job_tool(job_id=job_id, confirmation_token=confirmation_token)
 
 
 @mcp.tool()
-async def start_job(job_id: int):
+async def start_job(job_id: int) -> dict[str, Any]:
     """Start an XXL-Job task (enable scheduling)."""
     return await job_tools.start_job_tool(job_id=job_id)
 
 
 @mcp.tool()
-async def stop_job(job_id: int, confirmation_token: str | None = None):
+async def stop_job(job_id: int, confirmation_token: str | None = None) -> dict[str, Any]:
     """Stop an XXL-Job task (two-phase confirmation).
 
     First call without confirmation_token returns a token and preview.
     Second call with confirmation_token executes the stop.
     """
-    return await job_tools.stop_job_tool(
-        job_id=job_id, confirmation_token=confirmation_token
-    )
+    return await job_tools.stop_job_tool(job_id=job_id, confirmation_token=confirmation_token)
 
 
-def main():
+def main() -> None:
     """Entry point for xxl-job-mcp command."""
     mcp.run()
 
